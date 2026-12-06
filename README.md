@@ -112,11 +112,21 @@ microfinance/
 
 ## 13. Worked Examples & Measured Output
 
-Fixed `sendAdminPasswordResetEmail` in `server/utils/emailService.js` where a broken nested `catch` block with `...existing code...` placeholders caused `SyntaxError: Unexpected end of input`.
+- Fixed `sendAdminPasswordResetEmail` in `server/utils/emailService.js` (broken nested `catch` causing `SyntaxError: Unexpected end of input`) and added the missing `verifyEmailConfig` definition exported in `module.exports` (fixing `ReferenceError: verifyEmailConfig is not defined` on server startup).
+- Verified live against a disposable local MongoDB instance (`mongodb-memory-server` at `127.0.0.1`):
+  - `node server/utils/seedAdmin.js` seeded `4` default staff accounts (`super_admin`, `loan_officer`, `compliance_officer`, `customer_service`).
+  - `node server/utils/seedLoans.js` seeded `6` loan products.
+  - `GET /` returned `200 OK`; `GET /api/loans` returned `200 OK` (`{"success":true,"message":"Loans retrieved successfully","count":6,...}`).
 
 ## 14. User Guide & Screenshots
 
-**Screenshot capture pending:** Live server startup and UI capture were blocked because no MongoDB instance (`MONGODB_URI`) is running in this environment.
+### Desktop View (`1440×900`)
+![MicroFinance Home Desktop](docs/screenshots/overview-desktop.png)
+*Desktop (`1440×900`) EJS home page served by `node server/server.js` against seeded disposable MongoDB.*
+
+### Mobile View (`390×844`)
+![MicroFinance Home Mobile](docs/screenshots/overview-mobile-390.png)
+*Mobile (`390×844`) responsive layout verified with `0` horizontal overflow (`scrollWidth: 390`).*
 
 ## 15. Network, Runtime & Offline Behavior
 
@@ -153,7 +163,8 @@ npm start
 
 - `npm install` — **Passed** (`151` packages).
 - `node --check` on all `.js` files in `server/` and `public/` — **Passed** (`0` failures after fixing `server/utils/emailService.js`).
-- Live server smoke test — **Blocked** (no MongoDB instance running).
+- Disposable MongoDB (`mongodb-memory-server`) + `seedAdmin.js` + `seedLoans.js` + `node server/server.js` — **Passed** (`GET /` `200 OK`, `GET /api/loans` `200 OK` with `count: 6`).
+- Playwright (`1440px` & `390px`) — **Passed** (`0` page errors, `0` horizontal overflow).
 
 ## 22. Baseline Comparison
 

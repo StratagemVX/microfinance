@@ -283,6 +283,17 @@ const sendAdminPasswordResetEmail = async (email, resetToken) => {
 };
 
 /**
+ * Verify SMTP transporter configuration
+ */
+const verifyEmailConfig = async () => {
+  if (!transporter) {
+    return { configured: false, ...emailConfigStatus };
+  }
+  await transporter.verify();
+  return { configured: true, ...emailConfigStatus };
+};
+
+/**
  * Get email configuration status
  */
 const getEmailStatus = () => {
