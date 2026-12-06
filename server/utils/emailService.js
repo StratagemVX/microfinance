@@ -248,65 +248,38 @@ const sendAdminPasswordResetEmail = async (email, resetToken) => {
     };
 
     // Attempt to send via Gmail SMTP
-    const info = await transporter.sendMail(mailOptions);
-    console.log('✅ Admin password reset email sent to', email);
-    console.log('📨 Message ID:', info.messageId);
-    return { success: true, messageId: info.messageId, delivered: true };
+    try {
+      const info = await transporter.sendMail(mailOptions);
+      console.log('✅ Admin password reset email sent to', email);
+      console.log('📨 Message ID:', info.messageId);
+      return { success: true, messageId: info.messageId, delivered: true };
+    } catch (error) {
+      if (error && error.code === 'EAUTH' && /535/.test(error.message || '')) {
+        console.error('==============================');
+        console.error('Gmail Authentication Failed!');
+        console.error('A normal Gmail password will NOT work.');
+        console.error('A Gmail App Password is REQUIRED.');
+        console.error('2-Step Verification must be ENABLED on your Google Account.');
+        console.error('--- How to fix ---');
+        console.error('1. Go to your Google Account → Security → App passwords');
+        console.error('2. Generate a NEW App Password for Mail');
+        console.error('3. Copy the 16-character password exactly (no spaces)');
+        console.error('4. Update EMAIL_USER and EMAIL_PASSWORD in your .env file');
+        console.error('5. Save and RESTART the server');
+        console.error('==============================');
+      } else {
+        console.error('❌ Error in admin password reset email:', error.message);
+      }
+      // Fallback: log the reset link for development
+      console.log('Falling back to logging reset link for development:');
+      console.log('🔗 Password reset link (Admin):', resetLink);
+      return { success: false, delivered: false, testMode: true, previewUrl: null, resetLink };
+    }
   } catch (error) {
     console.error('❌ Error in admin password reset email:', error.message);
     console.log('📌 Configuration Status:', emailConfigStatus);
-    try {
-      // Check if email service is properly configured
-      if (!transporter) {
-        const resetLink = buildAppUrl(`/admin/reset-password?token=${resetToken}`);
-        console.warn('⚠️  SMTP not configured. Logging reset link for development.');
-        console.log('🔗 Password reset link (Admin):', resetLink);
-        return { success: true, delivered: false, testMode: true, previewUrl: null, resetLink };
-      }
-
-      const resetLink = buildAppUrl(`/admin/reset-password?token=${resetToken}`);
-      const mailOptions = {
-        from: emailUser || 'noreply@microfinance.com',
-        to: email,
-        subject: 'Admin Password Reset Request - MicroFinance System',
-        html: `...existing code...`,
-        text: `...existing code...`
-      };
-
-      // Attempt to send via Gmail SMTP
-      try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log('✅ Admin password reset email sent to', email);
-        console.log('📨 Message ID:', info.messageId);
-        return { success: true, messageId: info.messageId, delivered: true };
-      } catch (error) {
-        if (error && error.code === 'EAUTH' && /535/.test(error.message || '')) {
-          console.error('==============================');
-          console.error('Gmail Authentication Failed!');
-          console.error('A normal Gmail password will NOT work.');
-          console.error('A Gmail App Password is REQUIRED.');
-          console.error('2-Step Verification must be ENABLED on your Google Account.');
-          console.error('--- How to fix ---');
-          console.error('1. Go to your Google Account → Security → App passwords');
-          console.error('2. Generate a NEW App Password for Mail');
-          console.error('3. Copy the 16-character password exactly (no spaces)');
-          console.error('4. Update EMAIL_USER and EMAIL_PASSWORD in your .env file');
-          console.error('5. Save and RESTART the server');
-          console.error('==============================');
-        } else {
-          console.error('❌ Error in admin password reset email:', error.message);
-        }
-        // Fallback: log the reset link for development
-        console.log('Falling back to logging reset link for development:');
-        console.log('🔗 Password reset link (Admin):', resetLink);
-        return { success: false, delivered: false, testMode: true, previewUrl: null, resetLink };
-      }
-    } catch (error) {
-      console.error('❌ Error in admin password reset email:', error.message);
-      console.log('📌 Configuration Status:', emailConfigStatus);
-      throw error;
-    }
-    return false;
+    throw error;
+  }
 };
 
 /**
