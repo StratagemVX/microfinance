@@ -6,6 +6,8 @@
 
 ---
 
+[View screenshots](#14-user-guide--screenshots) · [Run locally](#20-installation-development--deployment) · [Try the walkthrough](#23-evaluator-walkthrough--5-minute-demo-script)
+
 ## Table of Contents
 
 1. [Executive Summary](#1-executive-summary)
@@ -119,6 +121,8 @@ microfinance/
   - `GET /` returned `200 OK`; `GET /api/loans` returned `200 OK` (`{"success":true,"message":"Loans retrieved successfully","count":6,...}`).
 
 ## 14. User Guide & Screenshots
+
+With the sample loan catalog seeded, open `/` for the borrower-facing home page. Visit `/api/loans` to inspect the catalog underlying the demonstration. The documented seed run returned six products.
 
 ### Desktop View (`1440×900`)
 ![MicroFinance Home Desktop](docs/screenshots/overview-desktop.png)
