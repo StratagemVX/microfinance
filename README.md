@@ -1,105 +1,184 @@
 # Micro Finance Management System (`microfinance`)
 
-A full-stack Node.js, Express, MongoDB/Mongoose, and EJS web application for microfinance loan management, customer/admin authentication, EMI calculation, and password-reset email workflows.
+**Full-stack Node.js, Express, MongoDB/Mongoose, and EJS loan origination and admin/customer portal.**
 
-> **Status:** Express + EJS + Mongoose application (`server/server.js`). Requires a MongoDB instance (`MONGODB_URI`) for runtime persistence.
+> **Status:** Active public repository (`npm install` and `node --check` on all JS files verified passing after fixing `server/utils/emailService.js`; live server blocked without MongoDB).
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Implemented Features](#implemented-features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Setup & Configuration](#setup--configuration)
-- [Fixes Applied in This Audit](#fixes-applied-in-this-audit)
-- [Verification & Blockers](#verification--blockers)
-- [Attribution](#attribution)
+1. [Executive Summary](#1-executive-summary)
+2. [Problem Statement & Motivation](#2-problem-statement--motivation)
+3. [Proposed Solution & Objectives](#3-proposed-solution--objectives)
+4. [Innovation & Product Differentiators](#4-innovation--product-differentiators)
+5. [Scope & Functional / Nonfunctional Requirements](#5-scope--functional--nonfunctional-requirements)
+6. [Requirements Traceability Matrix](#6-requirements-traceability-matrix)
+7. [Complete Feature List & Routes](#7-complete-feature-list--routes)
+8. [Technology Stack & Selection Rationale](#8-technology-stack--selection-rationale)
+9. [System Architecture & Trust Boundaries](#9-system-architecture--trust-boundaries)
+10. [Diagrams](#10-diagrams)
+11. [Folder Structure & Module Descriptions](#11-folder-structure--module-descriptions)
+12. [Core Algorithms & Formulas](#12-core-algorithms--formulas)
+13. [Worked Examples & Measured Output](#13-worked-examples--measured-output)
+14. [User Guide & Screenshots](#14-user-guide--screenshots)
+15. [Network, Runtime & Offline Behavior](#15-network-runtime--offline-behavior)
+16. [API Reference & Data Model](#16-api-reference--data-model)
+17. [Authentication, Authorization & Secret Management](#17-authentication-authorization--secret-management)
+18. [Threat Model & Security Evidence](#18-threat-model--security-evidence)
+19. [Privacy, Retention & Error Handling](#19-privacy-retention--error-handling)
+20. [Installation, Development & Deployment](#20-installation-development--deployment)
+21. [Testing & Measured Performance Results](#21-testing--measured-performance-results)
+22. [Baseline Comparison](#22-baseline-comparison)
+23. [Evaluator Walkthrough & 5-Minute Demo Script](#23-evaluator-walkthrough--5-minute-demo-script)
+24. [Evaluation Summary & Viva Notes](#24-evaluation-summary--viva-notes)
+25. [Scalability & Future Use Cases](#25-scalability--future-use-cases)
+26. [Limitations, Residual Risks & Troubleshooting](#26-limitations-residual-risks--troubleshooting)
+27. [Contributing, License & Attribution](#27-contributing-license--attribution)
 
 ---
 
-## Overview
+## 1. Executive Summary
 
-`microfinance` implements a role-separated customer and admin portal using server-rendered EJS views (`views/`), REST/form routes (`server/routes/`), Mongoose models (`server/models/`), JWT/cookie authentication (`server/middleware/`), an EMI calculator utility (`server/utils/emiCalculator.js`), and Nodemailer password-reset emails (`server/utils/emailService.js`).
+`microfinance` implements borrower and admin portals using EJS templates (`views/`), Express routes (`server/routes/`), Mongoose models (`Admin`, `Customer`, `Loan`, `LoanApplication`), JWT auth, EMI calculation, and Nodemailer password-reset emails.
 
----
+## 2. Problem Statement & Motivation
 
-## Implemented Features
+Digitizes loan product browsing, application submission, EMI calculation, and password-reset flows for microfinance operations.
 
-- **Authentication & Roles (`server/routes/authRoutes.js`, `server/middleware/`):** Separate `Admin` and `Customer` models with `bcryptjs` password hashing and `jsonwebtoken` auth.
-- **Loan Catalog & Applications (`server/routes/loanRoutes.js`, `server/controllers/loanController.js`):** Loan products (`Loan.js`), customer applications (`LoanApplication.js`), and EMI calculation (`emiCalculator.js`).
-- **Admin & Customer Dashboards (`server/routes/adminRoutes.js`, `server/routes/customerRoutes.js`):** Admin review/management and customer application tracking rendered via EJS (`views/`).
-- **Password Reset Emails (`server/utils/emailService.js`):** Customer and admin password-reset emails via Nodemailer (with development console fallback when SMTP is not configured).
-- **Database Seeding:** `npm run seed:admin` and `npm run seed:loans`.
+## 3. Proposed Solution & Objectives
 
----
+Uses Express MVC (`server/controllers/`, `server/routes/`, `server/models/`) with `bcryptjs`, `jsonwebtoken`, and `nodemailer`.
 
-## Technology Stack
+## 4. Innovation & Product Differentiators
 
-| Layer | Technology |
-|---|---|
-| Runtime | Node.js (verified syntax on `v22.14.0`) |
-| Backend | Express `^4.18.2`, Helmet `^7.0.0`, CORS `^2.8.5`, `express-validator` `^7.0.0` |
-| Templating | EJS `^3.1.9` |
-| Database | MongoDB via Mongoose `^7.5.0` |
-| Auth & Email | `jsonwebtoken` `^9.0.2`, `bcryptjs` `^2.4.3`, `nodemailer` `^6.10.1` |
+Includes CLI database seeders (`npm run seed:admin`, `npm run seed:loans`) and development fallback logging when SMTP is unconfigured.
 
----
+## 5. Scope & Functional / Nonfunctional Requirements
 
-## Project Structure
+Implemented: Auth, customer/admin/loan routes, EMI calculator, password-reset email service. Requires MongoDB for runtime.
+
+## 6. Requirements Traceability Matrix
+
+| Req ID | Requirement | Module | Verification |
+|---|---|---|---|
+| `REQ-01` | Express app & routes | `server/app.js`, `server/routes/*` | `node --check` pass (`0` errors) |
+| `REQ-02` | Admin & customer reset emails | `server/utils/emailService.js` | Fixed `SyntaxError` at line 331; `node --check` pass |
+
+## 7. Complete Feature List & Routes
+
+- Mounted in `server/app.js`: `authRoutes`, `customerRoutes`, `adminRoutes`, `loanRoutes` rendering `views/` EJS templates.
+
+## 8. Technology Stack & Selection Rationale
+
+Node.js (`v22.14.0` verified), Express `^4.18.2`, EJS `^3.1.9`, Mongoose `^7.5.0`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^2.4.3`, `nodemailer` `^6.10.1`, Helmet `^7.0.0`.
+
+## 9. System Architecture & Trust Boundaries
+
+Server-rendered EJS application backed by Express and MongoDB.
+
+## 10. Diagrams
+
+```mermaid
+flowchart LR
+  Browser -->|HTTP| Express[server/app.js]
+  Express --> EJS[views/*.ejs]
+  Express --> Mongo[(MongoDB Mongoose)]
+  Express --> Mail[emailService.js]
+```
+
+## 11. Folder Structure & Module Descriptions
 
 ```text
 microfinance/
-├── public/                     # Static CSS, client-side JS, and assets
+├── public/
 ├── server/
-│   ├── config/db.js            # MongoDB connection
-│   ├── controllers/            # adminController, authController, customerController, loanController
-│   ├── middleware/             # authMiddleware, errorMiddleware, roleMiddleware
-│   ├── models/                 # Admin, Customer, Loan, LoanApplication
-│   ├── routes/                 # adminRoutes, authRoutes, customerRoutes, loanRoutes
-│   ├── utils/                  # emailService, emiCalculator, notificationMessages, seeders, urlUtils
-│   ├── app.js                  # Express app configuration
-│   └── server.js               # HTTP server entry point
-├── views/                      # EJS templates
-├── .env.example                # Sample environment variables
-├── package.json                # Dependencies and npm scripts
-└── README.md                   # Project documentation
+│   ├── config/db.js
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── utils/emailService.js
+│   ├── app.js
+│   └── server.js
+├── views/
+├── .env.example
+└── package.json
 ```
 
----
+## 12. Core Algorithms & Formulas
 
-## Setup & Configuration
+`server/utils/emiCalculator.js` computes installment schedules from principal, interest rate, and tenure.
+
+## 13. Worked Examples & Measured Output
+
+Fixed `sendAdminPasswordResetEmail` in `server/utils/emailService.js` where a broken nested `catch` block with `...existing code...` placeholders caused `SyntaxError: Unexpected end of input`.
+
+## 14. User Guide & Screenshots
+
+**Screenshot capture pending:** Live server startup and UI capture were blocked because no MongoDB instance (`MONGODB_URI`) is running in this environment.
+
+## 15. Network, Runtime & Offline Behavior
+
+Requires HTTP server (`PORT=5000`) and MongoDB connectivity.
+
+## 16. API Reference & Data Model
+
+Routes in `server/routes/`; Mongoose schemas in `server/models/` (`Admin`, `Customer`, `Loan`, `LoanApplication`).
+
+## 17. Authentication, Authorization & Secret Management
+
+`bcryptjs` password hashing + `jsonwebtoken` (`JWT_SECRET` in `.env`, placeholder in `.env.example`).
+
+## 18. Threat Model & Security Evidence
+
+Uses `helmet` and `express-validator`; `.env.example` uses placeholders.
+
+## 19. Privacy, Retention & Error Handling
+
+Passwords hashed with `bcryptjs`; reset links fall back to console logging only outside production.
+
+## 20. Installation, Development & Deployment
 
 ```bash
 npm install
 cp .env.example .env
-# Edit .env with your MONGODB_URI, JWT_SECRET, APP_BASE_URL, and optional SMTP credentials
+# Set MONGODB_URI and JWT_SECRET in .env
 npm run seed:admin
 npm run seed:loans
 npm start
 ```
 
-Default port in `.env.example`: `PORT=5000` (`http://localhost:5000`).
+## 21. Testing & Measured Performance Results
 
----
+- `npm install` — **Passed** (`151` packages).
+- `node --check` on all `.js` files in `server/` and `public/` — **Passed** (`0` failures after fixing `server/utils/emailService.js`).
+- Live server smoke test — **Blocked** (no MongoDB instance running).
 
-## Fixes Applied in This Audit
+## 22. Baseline Comparison
 
-- **`server/utils/emailService.js`:** Fixed a `SyntaxError: Unexpected end of input` in `sendAdminPasswordResetEmail` caused by a broken nested `catch` block containing `...existing code...` placeholders and a missing closing brace.
+Consolidates borrower applications, admin underwriting, and email resets in one Express/EJS codebase.
 
----
+## 23. Evaluator Walkthrough & 5-Minute Demo Script
 
-## Verification & Blockers
+1. Configure `.env` with a MongoDB URI.
+2. Run `npm install && npm run seed:loans && npm start`.
+3. Open `http://localhost:5000`.
 
-- `npm install` — **Passed** (151 packages installed).
-- `node --check` on all `.js` files in `server/` and `public/` — **Passed** (`0` syntax errors after fixing `server/utils/emailService.js`).
-- Live server startup and route smoke tests — **Blocked** in this environment because no MongoDB instance (`MONGODB_URI`) is running.
+## 24. Evaluation Summary & Viva Notes
 
----
+See `FLOW_VERIFICATION_GUIDE.md` and `DOCUMENTATION_INDEX.md` in the repository.
 
-## Attribution
+## 25. Scalability & Future Use Cases
+
+MongoDB/Mongoose backend supports external managed MongoDB Atlas clusters.
+
+## 26. Limitations, Residual Risks & Troubleshooting
+
+- `.env.example` omits `EMAIL_USER` / `EMAIL_PASSWORD` used by `emailService.js`.
+- No automated test runner is configured in `package.json`.
+
+## 27. Contributing, License & Attribution
 
 - **Author:** Chethan Kumar B S (`StratagemVX`)
-- **License:** MIT (`package.json`)
 - **GitHub:** [https://github.com/StratagemVX](https://github.com/StratagemVX)
